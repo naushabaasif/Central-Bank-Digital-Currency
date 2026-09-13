@@ -52,10 +52,14 @@ Pace: ~3 hrs/day
 
 ## Phase 3 — Deposits/Interest Mechanics (design)
 
-- [ ] Design deposit creation: user "locks" specific tokens into a deposit — what happens to those token records? (marked spent? held in escrow status?)
-- [ ] Design interest calculation: rate × time held — confirm exact formula (simple interest, not compound, for PoC simplicity — confirm this is acceptable)
-- [ ] Design withdrawal-from-deposit: deposit unlocks → new fresh tokens minted (principal + interest) → returned to depositor's public key
-- [ ] Confirm: deposits tied to `depositor_public_key` only, no other identity data
+- [x] Design deposit creation: user "locks" specific tokens into a deposit — what happens to those token records? → DECIDED: selected active tokens marked status='spent' (same mechanic as a normal transfer, consistent with Phase 1). Value is not reissued as tokens immediately — instead, a new `deposits` record is created, tied to ONE specific, persistent public key (the "deposit key") for the duration of the deposit. This is a deliberate, documented trade-off: depositing means voluntarily giving up disposable-key anonymity for that locked value, in exchange for interest — mirrors real-world cash-in-hand (anonymous) vs. cash-in-savings-account (known to the bank) behavior.
+- [x] Design interest calculation: rate × time held — confirm exact formula → DECIDED: simple interest (not compound), formula: interest_earned = principal × interest_rate × (time_held / time_period). Documented as a deliberate PoC simplification, not an oversight.- [x] Design withdrawal-from-deposit: deposit unlocks → new fresh tokens minted (principal + interest) → returned to depositor's public key → DECIDED: 
+    - Add `maturity_date` field to deposits (computed at creation: start_date + agreed term length).
+    - At withdrawal: if maturity_date has passed, full interest applies (calculated over the full agreed term).
+    - If withdrawn early (before maturity_date), interest is calculated using the SAME simple-interest formula but with the shorter actual time_held (from start_date to actual withdrawal date) — no additional penalty beyond the naturally reduced interest from less time held. Clean, defensible, avoids overcomplicating for PoC.
+    - total_payout = principal + interest_earned (whichever case applies).
+    - Fresh tokens minted for total_payout via existing denomination-breakdown minting logic (Phase 1), sent to a NEW, disposable public key provided by the depositor for this withdrawal — NOT the deposit key itself. This restores full cash-like anonymity once funds re-enter circulation, consistent with our fresh-key principle from Phase 2.
+- [x] Confirm: deposits tied to `depositor_public_key` only, no other identity data → CONFIRMED. No `users` table reference, no name — deposits table holds only a public key (the deposit-specific key), amount, interest_rate, start_date, maturity_date, and withdrawn status. Pseudonymity is scoped only to the deposit's lifetime, consistent with Phase 0's design principle.
 
 ---
 
