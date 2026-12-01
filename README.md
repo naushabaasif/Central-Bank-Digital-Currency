@@ -92,10 +92,6 @@ The full phase-by-phase breakdown, with all design decisions and their reasoning
 
 - A bank "external authentication" step before token release. The scope boundary is clean, so it can be added later as a function that sits before release without touching the core logic.
 
-## Running the Project
-
-*There is no code to run yet. Setup and run instructions will be added as the build phases are completed.*
-
 ## About
 
-Built by Naushaba as a student project (SZABIST, Karachi), summer 2026.
+Built by Naushaba as a personal project, fall 2026.
